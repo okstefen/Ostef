@@ -1,0 +1,20 @@
+{
+  "name": "Ostef Viral Video Maker",
+  "short_name": "Ostef AI",
+  "description": "Cinematic Hollywood-style AI video maker with consistent recurring characters, camera direction, pro lighting and clean audio. Text→Video, Image→Video, Direction→Video.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#08090f",
+  "theme_color": "#08090f",
+  "categories": ["video", "productivity", "entertainment"],
+  "icons": [
+    {
+      "src": "/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

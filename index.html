@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />
+<title>Ostef AI — Cinematic Video Studio</title>
+<meta name="description" content="Ostef AI — generate Hollywood-style cinematic videos with consistent recurring characters, pro camera direction and lighting. Text→Video, Image→Video, Direction→Video." />
+
+<!-- PWA / mobile app -->
+<link rel="manifest" href="manifest.webmanifest" />
+<meta name="theme-color" content="#08090f" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="Ostef AI" />
+<link rel="apple-touch-icon" href="icons/icon-512.png" />
+<link rel="icon" href="icons/icon-512.png" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8E%AC%3C/text%3E%3C/svg%3E" />
+<link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+<!-- ───────── HEADER ───────── -->
+<header class="topbar">
+  <div class="brand">
+    <span class="logo">🎬</span>
+    <div class="brand-text">
+      <h1>Ostef <span>AI</span></h1>
+      <p>Cinematic Studio</p>
+    </div>
+  </div>
+  <div class="status" id="status">
+    <span class="dot" id="replicateDot"></span>
+    <span class="dot" id="ffmpegDot"></span>
+  </div>
+</header>
+
+<!-- desktop top tabs (auto-hidden on mobile) -->
+<nav class="tabs">
+  <button class="tab active" data-tab="studio">🎬 Studio</button>
+  <button class="tab" data-tab="characters">🎭 Characters</button>
+  <button class="tab" data-tab="render">🎞️ Render &amp; Export</button>
+  <button class="tab" data-tab="help">❓ Help</button>
+</nav>
+
+<main class="container">
+
+  <!-- ════════════ STUDIO ════════════ -->
+  <section class="panel active" id="tab-studio">
+
+    <div class="movie-head">
+      <input id="movieTitle" class="movie-title-input" value="Untitled Ostef Movie" placeholder="Movie title" />
+      <div class="movie-meta">
+        <label>Aspect
+          <select id="aspect">
+            <option value="16:9">16:9 · Wide</option>
+            <option value="9:16">9:16 · Reels</option>
+            <option value="1:1">1:1 · Square</option>
+          </select>
+        </label>
+        <label>Target total
+          <select id="targetTotal">
+            <option>60s</option><option>3m</option><option>10m</option>
+            <option>30m</option><option>60m</option>
+          </select>
+        </label>
+        <div class="duration-readout">Timeline: <strong id="timelineTotal">0s</strong> · <strong id="sceneCount">0</strong> scenes</div>
+      </div>
+    </div>
+
+    <!-- Scene builder -->
+    <div class="card builder">
+      <h2>✨ New Scene</h2>
+
+      <div class="modes">
+        <button class="mode active" data-mode="text">📝 Text</button>
+        <button class="mode" data-mode="image">🖼️ Image</button>
+        <button class="mode" data-mode="direction">🎬 Direction</button>
+      </div>
+
+      <label class="field">
+        <span class="lbl">Prompt / Scene description</span>
+        <textarea id="prompt" rows="3" placeholder="A lone astronaut steps out of a crashed pod onto a glowing alien shore, dust swirling…"></textarea>
+      </label>
+
+      <!-- image mode only -->
+      <div class="image-row hidden" id="imageRow">
+        <label class="field grow">
+          <span class="lbl">Source image URL (optional)</span>
+          <input id="imageUrl" placeholder="https://… or upload below" />
+        </label>
+        <label class="upload-btn">
+          ⬆️ Upload
+          <input type="file" id="imageFile" accept="image/*" hidden />
+        </label>
+        <div class="thumb" id="imgThumb"></div>
+      </div>
+
+      <!-- direction fields -->
+      <div class="dir-grid hidden" id="dirGrid">
+        <label class="field"><span class="lbl">Shot type</span>
+          <select id="shotType"></select></label>
+        <label class="field"><span class="lbl">Camera move</span>
+          <select id="cameraMove"></select></label>
+        <label class="field"><span class="lbl">Lighting</span>
+          <select id="lighting"></select></label>
+        <label class="field"><span class="lbl">Mood / Genre</span>
+          <select id="mood"></select></label>
+      </div>
+
+      <!-- character linkage -->
+      <label class="field">
+        <span class="lbl">Recurring characters (locks consistency)</span>
+        <div id="charPicker" class="char-picker"><span class="muted">No characters yet — create some in the Cast tab.</span></div>
+      </label>
+
+      <label class="field">
+        <span class="lbl">Narration / Voiceover (clean audio)</span>
+        <textarea id="narration" rows="2" placeholder="Optional voiceover for this scene…"></textarea>
+      </label>
+
+      <div class="builder-foot">
+        <label class="field sm"><span class="lbl">Clip length (s)</span>
+          <input id="duration" type="number" min="2" max="60" value="5" /></label>
+        <label class="field sm"><span class="lbl">Model</span>
+          <select id="modelSelect"></select></label>
+        <button class="btn ghost" id="addBlankBtn">＋ Add blank</button>
+        <button class="btn primary" id="generateBtn">⚡ Generate Scene</button>
+      </div>
+    </div>
+
+    <!-- Storyboard / timeline -->
+    <div class="card storyboard">
+      <div class="card-head">
+        <h2>📽️ Storyboard</h2>
+        <button class="btn small ghost" id="saveProjectBtn">💾 Save</button>
+      </div>
+      <div id="sceneList" class="scene-list"><p class="muted center">No scenes yet. Generate your first cinematic shot above.</p></div>
+    </div>
+  </section>
+
+  <!-- ════════════ CHARACTERS ════════════ -->
+  <section class="panel" id="tab-characters">
+    <div class="card">
+      <h2>🎭 Cast <span class="badge">Consistency</span></h2>
+      <p class="muted">Define a character once — name, traits, a locked seed and an optional reference image. Ostef reuses the profile in every scene so your cast stays consistent and recurrent.</p>
+
+      <div class="char-form">
+        <label class="field"><span class="lbl">Name</span><input id="charName" placeholder="e.g. Commander Jara" /></label>
+        <label class="field grow"><span class="lbl">Description</span><input id="charDesc" placeholder="Late-30s, scar over left eye, silver flight suit…" /></label>
+        <label class="field"><span class="lbl">Locked seed</span><input id="charSeed" type="number" placeholder="random" /></label>
+        <label class="upload-btn">🖼️ Reference
+          <input type="file" id="charImage" accept="image/*" hidden />
+        </label>
+        <button class="btn primary" id="addCharBtn">＋ Create</button>
+      </div>
+
+      <div id="charList" class="char-list"></div>
+    </div>
+  </section>
+
+  <!-- ════════════ RENDER ════════════ -->
+  <section class="panel" id="tab-render">
+    <div class="card">
+      <h2>🎞️ Render Movie</h2>
+      <p class="muted">Assembles every scene into one MP4 (24fps, fixed resolution) with narration mixed per scene + optional music bed. Requires ffmpeg on the host computer.</p>
+
+      <label class="field grow"><span class="lbl">Background music URL (optional)</span>
+        <input id="musicUrl" placeholder="https://…/score.mp3" /></label>
+
+      <div class="render-opts">
+        <label class="check"><input type="checkbox" id="addNarration" checked /> Mix narration</label>
+        <button class="btn primary" id="renderBtn">🎞️ Render MP4</button>
+      </div>
+
+      <div id="renderResult" class="result hidden"></div>
+    </div>
+
+    <div class="card">
+      <h2>📋 Export Timeline / EDL</h2>
+      <p class="muted">CMX3600 EDL + CSV shot list + JSON timeline for Premiere, DaVinci, Final Cut or CapCut.</p>
+      <button class="btn primary" id="exportBtn">⬇️ Export EDL + Shot List</button>
+      <div id="exportResult" class="result hidden"></div>
+    </div>
+  </section>
+
+  <!-- ════════════ HELP ════════════ -->
+  <section class="panel" id="tab-help">
+    <div class="card">
+      <h2>❓ Getting Started</h2>
+      <ol class="steps">
+        <li><b>On your phone</b> — open the address shown in the terminal on your computer (same WiFi), then use your browser's <i>Add to Home Screen</i> to install Ostef AI as an app.</li>
+        <li><b>Build your cast</b> — Cast tab → name, description, locked seed + reference image for consistency.</li>
+        <li><b>Direct your shots</b> — Studio → pick Text / Image / Direction, choose camera, lighting &amp; mood, then Generate.</li>
+        <li><b>Assemble</b> — Render tab → Render MP4 (stitches with ffmpeg) and/or Export EDL.</li>
+        <li><b>Install ffmpeg</b> on the host computer for in-app MP4 render — <a href="https://ffmpeg.org/download.html" target="_blank">ffmpeg.org</a>.</li>
+      </ol>
+      <p class="muted">Tip: a 60-min feature = many directed scenes chained on one timeline. Each scene uses Replicate credits.</p>
+    </div>
+  </section>
+
+</main>
+
+<footer class="foot">
+  <span>Ostef AI · Ostef Viral Video Maker v1.1</span>
+  <span id="demoBanner" class="hidden demo-banner">DEMO MODE — add REPLICATE_API_TOKEN for real video</span>
+</footer>
+
+<!-- ───────── BOTTOM THUMB NAV (mobile) ───────── -->
+<nav class="bottomnav">
+  <button class="tab navtab active" data-tab="studio"><span class="ic">🎬</span>Studio</button>
+  <button class="tab navtab" data-tab="characters"><span class="ic">🎭</span>Cast</button>
+  <button class="tab navtab" data-tab="render"><span class="ic">🎞️</span>Render</button>
+  <button class="tab navtab" data-tab="help"><span class="ic">❓</span>Help</button>
+</nav>
+
+<script src="app.js"></script>
+</body>
+</html>

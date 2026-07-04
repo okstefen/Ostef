@@ -1,0 +1,41 @@
+# ─────────────────────────────────────────────────────────────
+#  Ostef AI — Fly.io config
+#  Deploy with:
+#    fly launch --no-detach   (skip when it asks to copy a Dockerfile — we have one)
+#    fly secrets set REPLICATE_API_TOKEN=r8_xxx
+#    fly deploy
+#    fly apps open
+# ─────────────────────────────────────────────────────────────
+app = "ostef-ai"
+primary_region = "iad"
+
+[build]
+  dockerfile = "Dockerfile"
+
+[http_service]
+  internal_port = 4321
+  force_https = true
+  auto_stop_machines = true
+  auto_start_machines = true
+  min_machines_running = 0
+
+  [http_service.concurrency]
+    type = "requests"
+    hard_limit = 25
+    soft_limit = 20
+
+[[http_service.checks]]
+  interval = "30s"
+  timeout = "5s"
+  grace_period = "10s"
+  method = "GET"
+  path = "/api/health"
+
+# persistent volume for generated clips & renders
+[[vm]]
+  size = "shared-cpu-1x"
+  memory = "512mb"
+
+[mounts]
+  source = "ostef_data"
+  destination = "/data"

@@ -1,0 +1,37 @@
+{
+  "name": "ostef-ai",
+  "version": "1.0.0",
+  "description": "Ostef AI — Cinematic Hollywood-style AI video maker with consistent recurring characters, camera direction, pro lighting and clean audio. Text→Video, Image→Video, Direction→Video.",
+  "main": "server/index.js",
+  "type": "module",
+  "bin": {
+    "ostef-ai": "server/index.js"
+  },
+  "scripts": {
+    "start": "node server/index.js",
+    "dev": "node server/index.js",
+    "check": "node --check server/index.js"
+  },
+  "keywords": [
+    "ostef-ai",
+    "ostef",
+    "ai-video",
+    "text-to-video",
+    "image-to-video",
+    "cinematic",
+    "replicate",
+    "filmmaking"
+  ],
+  "author": "Ostef",
+  "license": "MIT",
+  "dependencies": {
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.5",
+    "express": "^4.19.2",
+    "multer": "^2.0.1",
+    "replicate": "^0.32.1"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
