@@ -1,14 +1,11 @@
 # ─────────────────────────────────────────────────────────────
-#  Ostef AI — Render Blueprint
-#  Deploy in one click: push to GitHub, then
-#  Dashboard → New → Blueprint → pick this repo.
-#  Render reads render.yaml and builds everything for you.
+#  Ostef AI — Render Blueprint (Free Tier)
 # ─────────────────────────────────────────────────────────────
 services:
   - type: web
     name: ostef-ai
     runtime: docker
-    plan: free            # change to 'starter' for always-on + faster builds
+    plan: free
     dockerfilePath: ./Dockerfile
     healthCheckPath: /api/health
     autoDeploy: true
@@ -16,13 +13,6 @@ services:
       - key: NODE_ENV
         value: production
       - key: DATA_DIR
-        value: /data
-      # paste your Replicate token here in the Render dashboard
-      # (Dashboard → ostef-ai → Environment → Add Secret)
+        value: /tmp
       - key: REPLICATE_API_TOKEN
         sync: false
-    # a 1GB persistent disk so generated clips & renders survive redeploy
-    disk:
-      name: ostef-data
-      mountPath: /data
-      sizeGB: 1
